@@ -146,6 +146,14 @@ Edit `language.yml` to customize all user-facing and log text:
 * **`discord-payload`**: Templates for Discord Webhook messages (supports placeholders such as `%player%`, `%server_name%`, `%success%`, `%attempted%`, etc.).
 * **`console-logs`**: Log messages printed to the Velocity console.
 
+## Regarding the Automatic Server Shutdown Function...
+
+This plugin, VelocityRunCrafty, does not have a function to automatically shut down the server...
+
+To automatically shut down the server, please install a third-party plugin on your server.
+
+Third-party plugin: [AutoShutdown](https://github.com/)
+
 ## Development Note
 
 AI (Gemini) assisted in writing the code for this plugin. While I have some basic programming knowledge, coding this from scratch would have been difficult, so I am grateful for the AI's help.
