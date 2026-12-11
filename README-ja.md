@@ -189,3 +189,136 @@ discord:
 * **Author**: RedCat
 
 * **Version**: 3.0
+* **Version**: 3.0
+
+### config.yml (en_us)
+
+```yaml
+# ==============================================================================
+# VelocityRunCrafty 設定ファイル (v3.0)
+# ==============================================================================
+
+# 複数Crafty Controllerインスタンスの定義
+# 将来的なサーバー増設や分散運用に対応し、複数のControllerを登録可能です。
+# 形式: インスタンス識別子: { url, api_key, verify_tls }
+crafty_controllers:
+  default:
+    url: "http://crafty-controller:8443"
+    api_key: "my_api_key"
+    # TLS証明書検証を行うかどうか（自己署名証明書や内部IPを利用している場合は false を推奨）
+    verify_tls: false
+  secondary:
+    url: "https://crafty-node2:8443"
+    api_key: "second_api_key"
+    verify_tls: true
+
+# 起動シーケンスの設定
+settings:
+  # 起動リクエスト送信後の初期待機時間（秒）
+  start-delay-seconds: 5
+  # 起動確認のポーリング間隔（秒）
+  check-interval-seconds: 10
+  # 起動確認の最大試行回数
+  # 例: check-interval-seconds: 10 × max-retries: 5 で最大50秒待機
+  max-retries: 5
+
+# 監視・起動対象のバックエンドサーバーリスト
+# crafty: 接続先Crafty Controllerの識別子（crafty_controllersで定義したもの）
+# server_id: Crafty Controller上のサーバーUUID/ID
+# notify_discord: このサーバーの起動完了時にDiscord通知を行うか (true/false)
+servers:
+  "メイン鯖":
+    crafty: "default"
+    server_id: "ID_A"
+    notify_discord: true
+  "サブ鯖":
+    crafty: "default"
+    server_id: "ID_B"
+    notify_discord: true
+  "開発鯖":
+    crafty: "secondary"
+    server_id: "ID_C"
+    notify_discord: false
+
+# Discord Webhook通知の設定
+discord:
+  # Webhook通知全体の有効/無効
+  # 使用する際は true に変更し、webhook_url を設定してください。
+  enabled: false
+  webhook_url: "https://discord.com/api/webhooks/..."
+
+  # 通知クールダウン時間（秒）：連続接続時のWebhook連投を抑制
+  cooldown_seconds: 60
+
+  # サイレント起動対象のプレイヤーMCID一覧（大文字小文字不問）
+  # これらのプレイヤーが接続した際は通常通りキックされますが、Discord通知は一切送信されません。
+  silent_players:
+    - "Owner"
+    - "AdminUser"
+
+  # 通知タイミングごとのON/OFF切り替え
+  notifications:
+    # 起動プロセス開始時の通知
+    process_started: true
+    # 起動中サーバーのスキップ通知
+    server_skipped: true
+    # 各サーバーの起動完了通知
+    server_started: true
+    # 全体終了時の最終結果通知 (all-started / partial-success / all-failed)
+    final_result: true
+
+  # 起動失敗・タイムアウト時の詳細エラーログ出力設定
+  detailed_error:
+    # コンソールへの詳細ログ出力 (true/false)
+    console: true
+    # Discord通知へのエラー詳細送信 (true/false)
+    discord: false
+```
+
+### language.yml (en_us)
+
+```yaml
+# ==============================================================================
+# VelocityRunCrafty 言語・メッセージ設定ファイル
+# すべてのプレイヤー向けメッセージ・Discord通知文言・ログ文言はここで管理されます。
+# Javaコード内でのハードコードは行われていません。
+# ==============================================================================
+
+# ゲーム内プレイヤー向けメッセージ
+messages:
+  # サーバーが起動中で接続不可の際にプレイヤーに表示する切断メッセージ
+  starting: "&e[AutoStart] &7サーバーを起動しています。準備ができるまでしばらくお待ちください..."
+
+# Discord Webhook用メッセージテンプレート
+discord-payload:
+  # 起動プロセス開始時 (%player%: 接続プレイヤー名)
+  process-started: "🚀 **サーバー起動プロセスを開始しました** (接続検知: `%player%`)"
+  # 起動中サーバーのスキップ時 (%server_name%: サーバー名)
+  server-skipped: "⏭️ サーバー **%server_name%** はすでに起動中のためスキップしました。"
+  # 個別サーバー起動完了時 (%server_name%: サーバー名)
+  server-started: "✅ サーバー **%server_name%** が起動しました。"
+  # すべてのサーバーが起動した時の通知
+  all-started: "🎉 すべてのサーバーを起動しました！いつでも参加できます。"
+  # 一部のサーバーのみ起動できた時の通知 (%success%: 成功数, %attempted%: 試行数)
+  partial-success: "⚠️ サーバーの起動処理が完了しましたが、一部のサーバーの起動を確認できませんでした (%success%/%attempted%)。"
+  # すべてのサーバー起動に失敗した時の通知
+  all-failed: "❌ すべてのサーバーの起動に失敗しました。"
+  # 起動失敗・タイムアウト時の詳細エラー情報 (%server_name%, %crafty_id%, %reason%)
+  error-detail: "⚠️ **起動エラー詳細** [%server_name% / Crafty: %crafty_id%]: %reason%"
+
+# コンソール出力ログ用メッセージテンプレート
+console-logs:
+  plugin-enabled: "[AutoStart] プラグインが有効化されました (v%version%)"
+  maintenance-active: "[AutoStart] メンテナンスモードが有効なため、サーバー起動およびキック処理をスキップしました。"
+  silent-player-login: "[AutoStart] サイレント対象プレイヤー (%player%) の接続を検知しました。Discord通知を抑制して起動タスクを実行します。"
+  cooldown-active: "[AutoStart] 前回通知から %cooldown% 秒以内のため、Discord通知をスキップしました。"
+  checking-server: "[AutoStart] サーバー [%server_name%] (ID: %server_id%, Crafty: %crafty_id%) の稼働状態を確認中..."
+  server-already-running: "[AutoStart] サーバー [%server_name%] は既に稼働中のためスキップします。"
+  server-starting: "[AutoStart] サーバー [%server_name%] へ起動リクエストを送信しました。"
+  server-started-success: "[AutoStart] サーバー [%server_name%] の起動を確認しました。"
+  server-start-timeout: "[AutoStart] サーバー [%server_name%] の起動確認がタイムアウトしました (最大試行回数: %max_retries%)。"
+  post-check-start: "[AutoStart] 全タスク完了後の全体再チェックを開始します。"
+  post-check-restart: "[AutoStart] サーバー [%server_name%] がオフラインになっていたため、追い起動リクエストを送信しました。"
+  error-crafty-request: "[AutoStart] Crafty APIリクエスト失敗 [%crafty_id% / %server_name%]: %reason%"
+  error-crafty-status: "[AutoStart] Crafty APIステータスエラー [%crafty_id% / %server_name%]: HTTP %status_code% (%reason%)"
+```
