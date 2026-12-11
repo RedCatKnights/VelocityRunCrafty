@@ -162,3 +162,135 @@ AI (Gemini) assisted in writing the code for this plugin. While I have some basi
 
 * **Author**: RedCat
 * **Version**: 3.0
+
+### config.yml (en_us)
+
+```yaml
+# ==============================================================================
+# VelocityRunCrafty Configuration File (v3.0)
+# ==============================================================================
+
+# Definitions for multiple Crafty Controller instances
+# Supports future server expansion and distributed setups by allowing multiple controllers.
+# Format: instance_id: { url, api_key, verify_tls }
+crafty_controllers:
+  default:
+    url: "http://crafty-controller:8443"
+    api_key: "my_api_key"
+    # Whether to verify TLS certificates (recommended to set to false when using self-signed certificates or internal IPs)
+    verify_tls: false
+  secondary:
+    url: "https://crafty-node2:8443"
+    api_key: "second_api_key"
+    verify_tls: true
+
+# Startup sequence settings
+settings:
+  # Initial wait time (in seconds) after sending a start request
+  start-delay-seconds: 5
+  # Polling interval (in seconds) for checking startup status
+  check-interval-seconds: 10
+  # Maximum number of startup status checks
+  # Example: check-interval-seconds: 10 * max-retries: 5 waits up to 50 seconds
+  max-retries: 5
+
+# List of backend servers to monitor and start
+# crafty: Identifier of the target Crafty Controller (defined under crafty_controllers)
+# server_id: Server UUID/ID in Crafty Controller
+# notify_discord: Whether to send a Discord notification when this server finishes starting (true/false)
+servers:
+  "メイン鯖":
+    crafty: "default"
+    server_id: "ID_A"
+    notify_discord: true
+  "サブ鯖":
+    crafty: "default"
+    server_id: "ID_B"
+    notify_discord: true
+  "開発鯖":
+    crafty: "secondary"
+    server_id: "ID_C"
+    notify_discord: false
+
+# Discord Webhook notification settings
+discord:
+  # Global enable/disable switch for Webhook notifications
+  # Set to true when using notifications and configure webhook_url.
+  enabled: false
+  webhook_url: "https://discord.com/api/webhooks/..."
+
+  # Notification cooldown time (in seconds): suppresses repeated Webhook posts on rapid connections
+  cooldown_seconds: 60
+
+  # List of silent-start player MCIDs (case-insensitive)
+  # When these players connect, they are kicked as usual, but no Discord notifications are sent.
+  silent_players:
+    - "Owner"
+    - "AdminUser"
+
+  # Toggle notifications per event timing
+  notifications:
+    # Notification when the startup process begins
+    process_started: true
+    # Notification when a running server is skipped
+    server_skipped: true
+    # Notification when each server finishes starting
+    server_started: true
+    # Final result notification when the process completes (all-started / partial-success / all-failed)
+    final_result: true
+
+  # Detailed error log output settings on startup failure or timeout
+  detailed_error:
+    # Output detailed logs to console (true/false)
+    console: true
+    # Send error details to Discord notifications (true/false)
+    discord: false
+```
+
+### language.yml (en_us)
+
+```yaml
+# ==============================================================================
+# VelocityRunCrafty Language & Message Configuration File
+# All player-facing messages, Discord notification texts, and log messages are managed here.
+# Messages are not hardcoded inside the Java code.
+# ==============================================================================
+
+# In-game player messages
+messages:
+  # Disconnect message shown to players when a server is starting and unavailable to join
+  starting: "&e[AutoStart] &7Starting the server. Please wait until it is ready..."
+
+# Discord Webhook message templates
+discord-payload:
+  # When the startup process starts (%player%: connecting player name)
+  process-started: "🚀 **Server startup process started** (Triggered by: `%player%`)"
+  # When a running server is skipped (%server_name%: server name)
+  server-skipped: "⏭️ Skipped server **%server_name%** because it is already running."
+  # When an individual server finishes starting (%server_name%: server name)
+  server-started: "✅ Server **%server_name%** has started."
+  # Notification when all servers have started
+  all-started: "🎉 All servers have started! You can join now."
+  # Notification when only some servers could be started (%success%: succeeded count, %attempted%: attempted count)
+  partial-success: "⚠️ Server startup finished, but some servers could not be confirmed running (%success%/%attempted%)."
+  # Notification when all servers failed to start
+  all-failed: "❌ Failed to start all servers."
+  # Detailed error information on startup failure or timeout (%server_name%, %crafty_id%, %reason%)
+  error-detail: "⚠️ **Startup Error Details** [%server_name% / Crafty: %crafty_id%]: %reason%"
+
+# Console log output message templates
+console-logs:
+  plugin-enabled: "[AutoStart] Plugin enabled (v%version%)"
+  maintenance-active: "[AutoStart] Skipped server startup and kick handling because maintenance mode is active."
+  silent-player-login: "[AutoStart] Detected silent player (%player%) login. Running startup task with Discord notifications suppressed."
+  cooldown-active: "[AutoStart] Skipped Discord notification because it is within %cooldown% seconds of the last notification."
+  checking-server: "[AutoStart] Checking status of server [%server_name%] (ID: %server_id%, Crafty: %crafty_id%)..."
+  server-already-running: "[AutoStart] Skipping server [%server_name%] because it is already running."
+  server-starting: "[AutoStart] Sent start request to server [%server_name%]."
+  server-started-success: "[AutoStart] Confirmed server [%server_name%] has started."
+  server-start-timeout: "[AutoStart] Timed out waiting for server [%server_name%] to start (max retries: %max_retries%)."
+  post-check-start: "[AutoStart] Starting post-completion full re-check."
+  post-check-restart: "[AutoStart] Sent follow-up start request because server [%server_name%] was offline."
+  error-crafty-request: "[AutoStart] Crafty API request failed [%crafty_id% / %server_name%]: %reason%"
+  error-crafty-status: "[AutoStart] Crafty API status error [%crafty_id% / %server_name%]: HTTP %status_code% (%reason%)"
+```
