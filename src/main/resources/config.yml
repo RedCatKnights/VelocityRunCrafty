@@ -1,0 +1,79 @@
+# ==============================================================================
+# VelocityRunCrafty 設定ファイル (v3.0)
+# ==============================================================================
+
+# 複数Crafty Controllerインスタンスの定義
+# 将来的なサーバー増設や分散運用に対応し、複数のControllerを登録可能です。
+# 形式: インスタンス識別子: { url, api_key, verify_tls }
+crafty_controllers:
+  default:
+    url: "http://crafty-controller:8443"
+    api_key: "my_api_key"
+    # TLS証明書検証を行うかどうか（自己署名証明書や内部IPを利用している場合は false を推奨）
+    verify_tls: false
+  secondary:
+    url: "https://crafty-node2:8443"
+    api_key: "second_api_key"
+    verify_tls: true
+
+# 起動シーケンスの設定
+settings:
+  # 起動リクエスト送信後の初期待機時間（秒）
+  start-delay-seconds: 5
+  # 起動確認のポーリング間隔（秒）
+  check-interval-seconds: 10
+  # 起動確認の最大試行回数
+  # 例: check-interval-seconds: 10 × max-retries: 5 で最大50秒待機
+  max-retries: 5
+
+# 監視・起動対象のバックエンドサーバーリスト
+# crafty: 接続先Crafty Controllerの識別子（crafty_controllersで定義したもの）
+# server_id: Crafty Controller上のサーバーUUID/ID
+# notify_discord: このサーバーの起動完了時にDiscord通知を行うか (true/false)
+servers:
+  "メイン鯖":
+    crafty: "default"
+    server_id: "ID_A"
+    notify_discord: true
+  "サブ鯖":
+    crafty: "default"
+    server_id: "ID_B"
+    notify_discord: true
+  "開発鯖":
+    crafty: "secondary"
+    server_id: "ID_C"
+    notify_discord: false
+
+# Discord Webhook通知の設定
+discord:
+  # Webhook通知全体の有効/無効
+  # 使用する際は true に変更し、webhook_url を設定してください。
+  enabled: false
+  webhook_url: "https://discord.com/api/webhooks/..."
+
+  # 通知クールダウン時間（秒）：連続接続時のWebhook連投を抑制
+  cooldown_seconds: 60
+
+  # サイレント起動対象のプレイヤーMCID一覧（大文字小文字不問）
+  # これらのプレイヤーが接続した際は通常通りキックされますが、Discord通知は一切送信されません。
+  silent_players:
+    - "Owner"
+    - "AdminUser"
+
+  # 通知タイミングごとのON/OFF切り替え
+  notifications:
+    # 起動プロセス開始時の通知
+    process_started: true
+    # 起動中サーバーのスキップ通知
+    server_skipped: true
+    # 各サーバーの起動完了通知
+    server_started: true
+    # 全体終了時の最終結果通知 (all-started / partial-success / all-failed)
+    final_result: true
+
+  # 起動失敗・タイムアウト時の詳細エラーログ出力設定
+  detailed_error:
+    # コンソールへの詳細ログ出力 (true/false)
+    console: true
+    # Discord通知へのエラー詳細送信 (true/false)
+    discord: false

@@ -1,0 +1,13 @@
+{
+  "id": "velocityruncrafty",
+  "name": "VelocityRunCrafty",
+  "version": "3.0",
+  "main": "com.redcat.autostart.AutoStartPlugin",
+  "authors": ["RedCat"],
+  "dependencies": [
+    {
+      "id": "maintenance",
+      "optional": true
+    }
+  ]
+}

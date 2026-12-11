@@ -1,0 +1,43 @@
+# ==============================================================================
+# VelocityRunCrafty 言語・メッセージ設定ファイル
+# すべてのプレイヤー向けメッセージ・Discord通知文言・ログ文言はここで管理されます。
+# Javaコード内でのハードコードは行われていません。
+# ==============================================================================
+
+# ゲーム内プレイヤー向けメッセージ
+messages:
+  # サーバーが起動中で接続不可の際にプレイヤーに表示する切断メッセージ
+  starting: "&e[AutoStart] &7サーバーを起動しています。準備ができるまでしばらくお待ちください..."
+
+# Discord Webhook用メッセージテンプレート
+discord-payload:
+  # 起動プロセス開始時 (%player%: 接続プレイヤー名)
+  process-started: "🚀 **サーバー起動プロセスを開始しました** (接続検知: `%player%`)"
+  # 起動中サーバーのスキップ時 (%server_name%: サーバー名)
+  server-skipped: "⏭️ サーバー **%server_name%** はすでに起動中のためスキップしました。"
+  # 個別サーバー起動完了時 (%server_name%: サーバー名)
+  server-started: "✅ サーバー **%server_name%** が起動しました。"
+  # すべてのサーバーが起動した時の通知
+  all-started: "🎉 すべてのサーバーを起動しました！いつでも参加できます。"
+  # 一部のサーバーのみ起動できた時の通知 (%success%: 成功数, %attempted%: 試行数)
+  partial-success: "⚠️ サーバーの起動処理が完了しましたが、一部のサーバーの起動を確認できませんでした (%success%/%attempted%)。"
+  # すべてのサーバー起動に失敗した時の通知
+  all-failed: "❌ すべてのサーバーの起動に失敗しました。"
+  # 起動失敗・タイムアウト時の詳細エラー情報 (%server_name%, %crafty_id%, %reason%)
+  error-detail: "⚠️ **起動エラー詳細** [%server_name% / Crafty: %crafty_id%]: %reason%"
+
+# コンソール出力ログ用メッセージテンプレート
+console-logs:
+  plugin-enabled: "[AutoStart] プラグインが有効化されました (v%version%)"
+  maintenance-active: "[AutoStart] メンテナンスモードが有効なため、サーバー起動およびキック処理をスキップしました。"
+  silent-player-login: "[AutoStart] サイレント対象プレイヤー (%player%) の接続を検知しました。Discord通知を抑制して起動タスクを実行します。"
+  cooldown-active: "[AutoStart] 前回通知から %cooldown% 秒以内のため、Discord通知をスキップしました。"
+  checking-server: "[AutoStart] サーバー [%server_name%] (ID: %server_id%, Crafty: %crafty_id%) の稼働状態を確認中..."
+  server-already-running: "[AutoStart] サーバー [%server_name%] は既に稼働中のためスキップします。"
+  server-starting: "[AutoStart] サーバー [%server_name%] へ起動リクエストを送信しました。"
+  server-started-success: "[AutoStart] サーバー [%server_name%] の起動を確認しました。"
+  server-start-timeout: "[AutoStart] サーバー [%server_name%] の起動確認がタイムアウトしました (最大試行回数: %max_retries%)。"
+  post-check-start: "[AutoStart] 全タスク完了後の全体再チェックを開始します。"
+  post-check-restart: "[AutoStart] サーバー [%server_name%] がオフラインになっていたため、追い起動リクエストを送信しました。"
+  error-crafty-request: "[AutoStart] Crafty APIリクエスト失敗 [%crafty_id% / %server_name%]: %reason%"
+  error-crafty-status: "[AutoStart] Crafty APIステータスエラー [%crafty_id% / %server_name%]: HTTP %status_code% (%reason%)"
