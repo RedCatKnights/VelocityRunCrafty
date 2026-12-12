@@ -152,7 +152,7 @@ This plugin, VelocityRunCrafty, does not have a function to automatically shut d
 
 To automatically shut down the server, please install a third-party plugin on your server.
 
-Third-party plugin: [AutoShutdown](https://github.com/) (Preparations are underway for release.)
+Third-party plugin: [AutoShutdown](https://github.com/RedCatKnights/AutoShutdown) (Preparations are underway for release.)
 
 ## Development Note
 
