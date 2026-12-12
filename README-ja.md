@@ -178,7 +178,7 @@ discord:
 
 サーバーを自動停止させるにはサードパーティーのプラグインをサーバーに導入してください。
 
-サードパーティープラグイン [AutoShutdown](https://github.com/) (公開に向け調整中)
+サードパーティープラグイン [AutoShutdown](https://github.com/RedCatKnights/AutoShutdown) (公開に向け調整中)
 
 ## 開発に関する注記
 
