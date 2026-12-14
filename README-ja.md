@@ -193,7 +193,6 @@ discord:
 * **Author**: RedCat
 
 * **Version**: 3.0
-* **Version**: 3.0
 
 ### config.yml (ja_jp)
 
